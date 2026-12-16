@@ -1,8 +1,11 @@
 # This file is part electronic_mail_wizard module for Tryton.
 # The COPYRIGHT file at the top level of this repository contains
 # the full copyright notices and license terms.
+from email.message import EmailMessage
+
 import trytond.config as config
 from trytond.model import ModelView, fields
+from trytond.modules.electronic_mail.utils import render_email
 from trytond.pool import Pool
 from trytond.pyson import Eval
 from trytond.tools import grouped_slice
@@ -51,6 +54,7 @@ class TemplateEmailStart(ModelView):
         states={
             'readonly': Eval('use_tmpl_fields', False),
             })
+    preview = fields.Text('Preview', readonly=True)
     total = fields.Integer('Total', readonly=True,
         help='Total emails to send')
     message_id = fields.Char('Message-ID')
@@ -65,6 +69,34 @@ class TemplateEmailStart(ModelView):
         'Origin Attachments', domain=[
             ('resource', '=', Eval('origin', -1))
                 ])
+
+    @fields.depends('markdown', 'template', 'use_tmpl_fields')
+    def on_change_with_preview(self, name=None):
+        pool = Pool()
+        Template = pool.get('electronic.mail.template')
+        template = self.template
+        markdown = self.markdown
+        context = Transaction().context
+        ids = context.get('active_ids')
+        if template and ids and (self.use_tmpl_fields or len(ids) > 1):
+            record = pool.get(template.model.name)(ids[0])
+            language = context.get('language')
+            if template.language:
+                language = template.eval(template.language, record)
+            with Transaction().set_context(language=language):
+                template = Template(template.id)
+                # Only evaluate stored templates, never draft input.
+                if self.use_tmpl_fields or markdown == template.markdown:
+                    markdown = template.eval_markdown(template.markdown, record)
+        if template:
+            markdown = template._append_signature(markdown)
+        message = EmailMessage()
+        html = Template._markdown_to_html(markdown)
+        if not html:
+            return ''
+        message.set_content('<html><body>%s</body></html>' % html,
+            subtype='html')
+        return render_email(message)
 
     @staticmethod
     def default_use_tmpl_fields():
