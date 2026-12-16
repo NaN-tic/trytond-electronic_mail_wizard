@@ -19,6 +19,10 @@ The COPYRIGHT file at the top level of this repository contains the full copyrig
     <label name="subject"/>
     <field name="subject"/>
     <notebook>
+        <page name="preview">
+            <field name="preview" widget="richtext" toolbar="0"
+                colspan="4" height="300"/>
+        </page>
         <page name="markdown">
             <field name="markdown" colspan="4" height="300"/>
         </page>

@@ -63,6 +63,10 @@ msgctxt "field:electronic.mail.wizard.templateemail.start,origin_attachments:"
 msgid "Origin Attachments"
 msgstr "来源附件"
 
+msgctxt "field:electronic.mail.wizard.templateemail.start,preview:"
+msgid "Preview"
+msgstr "预览"
+
 msgctxt "field:electronic.mail.wizard.templateemail.start,sender:"
 msgid "Sender"
 msgstr "发件人"
