@@ -58,10 +58,6 @@ msgctxt "field:electronic.mail.wizard.templateemail.start,origin_attachments:"
 msgid "Origin Attachments"
 msgstr "Adjuntos del origen"
 
-msgctxt "field:electronic.mail.wizard.templateemail.start,preview:"
-msgid "Preview"
-msgstr "Vista previa"
-
 msgctxt "field:electronic.mail.wizard.templateemail.start,sender:"
 msgid "Sender"
 msgstr "Enviado desde"

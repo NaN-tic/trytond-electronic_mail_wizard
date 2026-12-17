@@ -2,7 +2,6 @@
 # The COPYRIGHT file at the top level of this repository contains
 # the full copyright notices and license terms.
 import re
-from email.message import EmailMessage
 from html import escape
 from uuid import uuid4
 
@@ -11,7 +10,6 @@ import bleach
 
 import trytond.config as config
 from trytond.model import ModelView, fields
-from trytond.modules.electronic_mail.utils import render_email
 from trytond.pool import Pool
 from trytond.pyson import Eval
 from trytond.tools import grouped_slice
@@ -108,7 +106,6 @@ class TemplateEmailStart(ModelView):
         states={
             'readonly': Eval('use_tmpl_fields', False),
             })
-    preview = fields.Text('Preview', readonly=True)
     total = fields.Integer('Total', readonly=True,
         help='Total emails to send')
     message_id = fields.Char('Message-ID')
@@ -123,30 +120,6 @@ class TemplateEmailStart(ModelView):
         'Origin Attachments', domain=[
             ('resource', '=', Eval('origin', -1))
                 ])
-
-    @fields.depends('body', 'template', 'use_tmpl_fields')
-    def on_change_with_preview(self, name=None):
-        pool = Pool()
-        template = self.template
-        context = Transaction().context
-        ids = context.get('active_ids')
-        if not template or not ids:
-            return _richtext(self.body or '')
-        record = pool.get(template.model.name)(ids[0])
-        language = context.get('language')
-        if template.language:
-            language = template.eval(template.language, record)
-        with Transaction().set_context(language=language):
-            template = pool.get('electronic.mail.template')(template.id)
-            markdown = self.render_body(template, record, len(ids) > 1)
-            html = template._markdown_to_html(
-                template._append_signature(markdown))
-        if not html:
-            return ''
-        message = EmailMessage()
-        message.set_content('<html><body>%s</body></html>' % html,
-            subtype='html')
-        return _richtext(render_email(message))
 
     def render_body(self, template, record, batch):
         if self.use_tmpl_fields:
