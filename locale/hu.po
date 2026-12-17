@@ -43,9 +43,9 @@ msgctxt "field:electronic.mail.wizard.templateemail.start,from_:"
 msgid "From"
 msgstr "-tól; -től"
 
-msgctxt "field:electronic.mail.wizard.templateemail.start,markdown:"
-msgid "Markdown Body"
-msgstr "Markdown-törzs"
+msgctxt "field:electronic.mail.wizard.templateemail.start,body:"
+msgid "Body"
+msgstr "Törzs"
 
 msgctxt "field:electronic.mail.wizard.templateemail.start,in_reply_to:"
 msgid "In Repply To"

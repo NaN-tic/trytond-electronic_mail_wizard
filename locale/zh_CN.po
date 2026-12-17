@@ -43,9 +43,9 @@ msgctxt "field:electronic.mail.wizard.templateemail.start,from_:"
 msgid "From"
 msgstr "从"
 
-msgctxt "field:electronic.mail.wizard.templateemail.start,markdown:"
-msgid "Markdown Body"
-msgstr "Markdown 正文"
+msgctxt "field:electronic.mail.wizard.templateemail.start,body:"
+msgid "Body"
+msgstr "正文"
 
 msgctxt "field:electronic.mail.wizard.templateemail.start,in_reply_to:"
 msgid "In Repply To"
