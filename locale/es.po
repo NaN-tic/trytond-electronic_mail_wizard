@@ -38,9 +38,9 @@ msgctxt "field:electronic.mail.wizard.templateemail.start,from_:"
 msgid "From"
 msgstr "De"
 
-msgctxt "field:electronic.mail.wizard.templateemail.start,markdown:"
-msgid "Markdown Body"
-msgstr "Cuerpo Markdown"
+msgctxt "field:electronic.mail.wizard.templateemail.start,body:"
+msgid "Body"
+msgstr "Cuerpo"
 
 msgctxt "field:electronic.mail.wizard.templateemail.start,in_reply_to:"
 msgid "In Repply To"
