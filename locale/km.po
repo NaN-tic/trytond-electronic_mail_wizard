@@ -43,9 +43,9 @@ msgctxt "field:electronic.mail.wizard.templateemail.start,from_:"
 msgid "From"
 msgstr "ពី"
 
-msgctxt "field:electronic.mail.wizard.templateemail.start,body:"
-msgid "Body"
-msgstr "ខ្លឹមសារ"
+msgctxt "field:electronic.mail.wizard.templateemail.start,markdown:"
+msgid "Markdown Body"
+msgstr "ខ្លឹមសារ Markdown"
 
 msgctxt "field:electronic.mail.wizard.templateemail.start,in_reply_to:"
 msgid "In Repply To"
@@ -62,6 +62,10 @@ msgstr "ប្រភពដើម"
 msgctxt "field:electronic.mail.wizard.templateemail.start,origin_attachments:"
 msgid "Origin Attachments"
 msgstr "ឯកសារភ្ជាប់ពីប្រភព"
+
+msgctxt "field:electronic.mail.wizard.templateemail.start,preview:"
+msgid "Preview"
+msgstr "មើលជាមុន"
 
 msgctxt "field:electronic.mail.wizard.templateemail.start,sender:"
 msgid "Sender"
