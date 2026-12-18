@@ -1,15 +1,11 @@
 # This file is part electronic_mail_wizard module for Tryton.
 # The COPYRIGHT file at the top level of this repository contains
 # the full copyright notices and license terms.
-import re
-from html import escape
-from uuid import uuid4
-
-from bs4 import BeautifulSoup
-import bleach
+from email.message import EmailMessage
 
 import trytond.config as config
 from trytond.model import ModelView, fields
+from trytond.modules.electronic_mail.utils import render_email
 from trytond.pool import Pool
 from trytond.pyson import Eval
 from trytond.tools import grouped_slice
@@ -23,54 +19,6 @@ from trytond.exceptions import UserError
 MAX_DB_CONNECTION = config.getint('database', 'max_connections', default=50)
 MAX_ATTACHMENT_SIZE = config.getint('email', 'max_attachment_size',
     default=26214400)
-
-
-def _richtext(html):
-    """Use the subset understood by the Tryton rich text widget."""
-    soup = BeautifulSoup(html, 'html.parser')
-    for tag in soup.find_all(['script', 'style', 'iframe', 'object']):
-        tag.decompose()
-    for tag in soup.find_all(['p', 'strong', 'em', 'li', 'blockquote',
-            'h1', 'h2', 'h3', 'h4', 'h5', 'h6']):
-        if tag.name.startswith('h'):
-            tag.wrap(soup.new_tag('div'))
-            tag.name = 'b'
-            continue
-        if tag.name == 'li':
-            tag.insert(0, '• ')
-        tag.name = {'strong': 'b', 'em': 'i'}.get(tag.name, 'div')
-    return bleach.clean(str(soup), tags={'div', 'br', 'b', 'i', 'u', 'font'},
-        attributes={'div': ['align'], 'font': ['face', 'size', 'color']},
-        strip=True)
-
-
-def _batch_body(template):
-    source = template.markdown or ''
-    if (template.engine == 'python' or '{%' in source
-            or (template.engine == 'genshi' and re.search(
-                    r'(?m)^\s*#[a-z]', source))):
-        # A loop or conditional must remain a single per-record block.
-        token = '⟦%s⟧' % escape(template.name, quote=False)
-        return token, {token: source}
-    # Keep Markdown and HTML parsers away from expressions (e.g. filters
-    # containing '<' or underscores). Only restore them as visible text.
-    pattern = (r'\{\{.*?\}\}' if template.engine == 'jinja2'
-        else r'\$\{.*?\}|\$[\w.]+')
-    tokens = {}
-
-    def protect(match):
-        key = uuid4().hex
-        tokens[key] = match[0]
-        return key
-
-    source = re.sub(pattern, protect, source, flags=re.DOTALL)
-    html = _richtext(template._markdown_to_html(source))
-    expressions = {}
-    for key, expression in tokens.items():
-        label = escape(expression, quote=False)
-        html = html.replace(key, label)
-        expressions[label] = expression
-    return html, expressions
 
 
 class TemplateEmailAttachment(ModelView):
@@ -102,10 +50,11 @@ class TemplateEmailStart(ModelView):
         states={
             'readonly': Eval('use_tmpl_fields', False),
             })
-    body = fields.Text('Body',
+    markdown = fields.Text('Markdown Body',
         states={
             'readonly': Eval('use_tmpl_fields', False),
             })
+    preview = fields.Text('Preview', readonly=True)
     total = fields.Integer('Total', readonly=True,
         help='Total emails to send')
     message_id = fields.Char('Message-ID')
@@ -121,36 +70,33 @@ class TemplateEmailStart(ModelView):
             ('resource', '=', Eval('origin', -1))
                 ])
 
-    def render_body(self, template, record, batch):
-        if self.use_tmpl_fields:
-            return template.eval_markdown(template.markdown, record)
-        if batch:
-            original, expressions = _batch_body(template)
-            if self.body == original:
-                return template.eval_markdown(template.markdown, record)
-        else:
-            expressions = {}
-            source = template.eval_markdown(template.markdown, record)
-            if self.body == _richtext(template._markdown_to_html(source)):
-                return source
-
-        # Only the original template can supply expressions. Substitute them
-        # once, so neither the draft nor a record value can introduce code.
-        html = _richtext(self.body or '')
-        if expressions:
-            def substitute(match):
-                if match[0].startswith('<'):
-                    return match[0]  # Leave HTML attributes alone.
-                source = expressions[match[0]]
-                value = template.eval_markdown(source, record)
-                if source == template.markdown:
-                    return template._markdown_to_html(value)
-                return escape(value or '', quote=False)
-
-            html = re.sub(r'<[^>]*>|' + '|'.join(map(re.escape, expressions)),
-                substitute, html)
-        # A block keeps literal Markdown punctuation in the visual draft.
-        return '<div>%s</div>' % html if html else ''
+    @fields.depends('markdown', 'template', 'use_tmpl_fields')
+    def on_change_with_preview(self, name=None):
+        pool = Pool()
+        Template = pool.get('electronic.mail.template')
+        template = self.template
+        markdown = self.markdown
+        context = Transaction().context
+        ids = context.get('active_ids')
+        if template and ids and (self.use_tmpl_fields or len(ids) > 1):
+            record = pool.get(template.model.name)(ids[0])
+            language = context.get('language')
+            if template.language:
+                language = template.eval(template.language, record)
+            with Transaction().set_context(language=language):
+                template = Template(template.id)
+                # Only evaluate stored templates, never draft input.
+                if self.use_tmpl_fields or markdown == template.markdown:
+                    markdown = template.eval_markdown(template.markdown, record)
+        if template:
+            markdown = template._append_signature(markdown)
+        message = EmailMessage()
+        html = Template._markdown_to_html(markdown)
+        if not html:
+            return ''
+        message.set_content('<html><body>%s</body></html>' % html,
+            subtype='html')
+        return render_email(message)
 
     @staticmethod
     def default_use_tmpl_fields():
@@ -269,7 +215,7 @@ class GenerateTemplateEmail(Wizard):
                 if template.bcc:
                     default['bcc'] = template.bcc
                 default['subject'] = template.subject
-                default['body'], _ = _batch_body(template)
+                default['markdown'] = template.markdown
             else:
                 # Show fields with rendered tags and using template's language
                 record = pool.get(template.model.name)(active_ids[0])
@@ -289,8 +235,8 @@ class GenerateTemplateEmail(Wizard):
                 if template.bcc:
                     default['bcc'] = template.eval(template.bcc, record)
                 default['subject'] = template.eval(template.subject, record)
-                source = template.eval_markdown(template.markdown, record)
-                default['body'] = _richtext(template._markdown_to_html(source))
+                default['markdown'] = template.eval_markdown(
+                    template.markdown, record)
         return default
 
     def render_and_send(self):
@@ -326,8 +272,15 @@ class GenerateTemplateEmail(Wizard):
                     'references': self.start.references,
                     'template': template.id,
                     }
-                values['subject'] = (template.subject
-                    if self.start.use_tmpl_fields else self.start.subject)
+                if self.start.use_tmpl_fields:
+                    tmpl_fields = ('subject', 'markdown')
+                    for field_name in tmpl_fields:
+                        values[field_name] = getattr(template, field_name)
+                else:
+                    values.update({
+                        'subject': self.start.subject,
+                        'markdown': self.start.markdown,
+                        })
 
                 attachments = []
                 for attachment in (self.start.attachments
@@ -339,8 +292,6 @@ class GenerateTemplateEmail(Wizard):
                             })
 
                 with Transaction().set_context(language=language):
-                    values['rendered_body'] = self.start.render_body(
-                        template, record, len(records) > 1)
                     mail_message = Template.render(template, record, values,
                         extra_attachments=attachments)
 

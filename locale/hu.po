@@ -43,9 +43,9 @@ msgctxt "field:electronic.mail.wizard.templateemail.start,from_:"
 msgid "From"
 msgstr "-tól; -től"
 
-msgctxt "field:electronic.mail.wizard.templateemail.start,body:"
-msgid "Body"
-msgstr "Törzs"
+msgctxt "field:electronic.mail.wizard.templateemail.start,markdown:"
+msgid "Markdown Body"
+msgstr "Markdown-törzs"
 
 msgctxt "field:electronic.mail.wizard.templateemail.start,in_reply_to:"
 msgid "In Repply To"
@@ -62,6 +62,10 @@ msgstr "Eredet"
 msgctxt "field:electronic.mail.wizard.templateemail.start,origin_attachments:"
 msgid "Origin Attachments"
 msgstr "Forrás mellékletei"
+
+msgctxt "field:electronic.mail.wizard.templateemail.start,preview:"
+msgid "Preview"
+msgstr "Előnézet"
 
 msgctxt "field:electronic.mail.wizard.templateemail.start,sender:"
 msgid "Sender"

@@ -43,9 +43,9 @@ msgctxt "field:electronic.mail.wizard.templateemail.start,from_:"
 msgid "From"
 msgstr "从"
 
-msgctxt "field:electronic.mail.wizard.templateemail.start,body:"
-msgid "Body"
-msgstr "正文"
+msgctxt "field:electronic.mail.wizard.templateemail.start,markdown:"
+msgid "Markdown Body"
+msgstr "Markdown 正文"
 
 msgctxt "field:electronic.mail.wizard.templateemail.start,in_reply_to:"
 msgid "In Repply To"
@@ -62,6 +62,10 @@ msgstr "依据"
 msgctxt "field:electronic.mail.wizard.templateemail.start,origin_attachments:"
 msgid "Origin Attachments"
 msgstr "来源附件"
+
+msgctxt "field:electronic.mail.wizard.templateemail.start,preview:"
+msgid "Preview"
+msgstr "预览"
 
 msgctxt "field:electronic.mail.wizard.templateemail.start,sender:"
 msgid "Sender"
