@@ -44,7 +44,7 @@ msgstr "Cuerpo Markdown"
 
 msgctxt "field:electronic.mail.wizard.templateemail.start,in_reply_to:"
 msgid "In Repply To"
-msgstr "In Repply To"
+msgstr "En respuesta a"
 
 msgctxt "field:electronic.mail.wizard.templateemail.start,message_id:"
 msgid "Message-ID"
@@ -137,3 +137,19 @@ msgstr "Cancelar"
 msgctxt "wizard_button:electronic_mail_wizard.templateemail,start,send:"
 msgid "Send"
 msgstr "Enviar"
+
+msgctxt "field:electronic.mail.wizard.templateemail.start,references:"
+msgid "In Repply To"
+msgstr "En respuesta a"
+
+msgctxt "model:electronic.mail.wizard.templateemail.attachment,string:"
+msgid "Electronic Mail Wizard Templateemail Attachment"
+msgstr "Plantilla de archivo adjunto de correo electrónico"
+
+msgctxt "model:electronic.mail.wizard.templateemail.result,string:"
+msgid "Electronic Mail Wizard Templateemail Result"
+msgstr "Resultado plantilla correo"
+
+msgctxt "model:electronic.mail.wizard.templateemail.start,string:"
+msgid "Electronic Mail Wizard Templateemail Start"
+msgstr "Inicio plantilla correo"
